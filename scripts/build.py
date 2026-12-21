@@ -298,36 +298,42 @@ def buttons(panel):
                 box(im, 3 + 12 * j, 3, 11, 6, col)
             label(im, 44, 11, "CS", K, (3, 2.5), "center", 1)
         if i == 7:
-            bevel(im, 0, 0, 88, 31, "#FFF2D9", W, "#A35639", 1)
-            for tip in [
-                (13, 3),
-                (19, 5),
-                (24, 9),
-                (25, 16),
-                (23, 21),
-                (18, 26),
-                (11, 27),
-                (7, 24),
-                (3, 20),
-                (2, 13),
-                (5, 8),
-                (9, 5),
-            ]:
-                d.line([(14, 15), tip], "#D85B30", 3)
+            bevel(im, 0, 0, 88, 31, "#E3F3FF", W, "#4586C3", 1)
+            blue = "#0878E5"
+            for y, xs in [(4, (13,)), (8, (8, 13)), (12, (3, 8, 13, 18))]:
+                for x in xs:
+                    box(im, x, y, 4, 3, blue)
+            d.polygon(
+                [
+                    (2, 16),
+                    (21, 16),
+                    (23, 14),
+                    (22, 9),
+                    (25, 12),
+                    (25, 16),
+                    (22, 18),
+                    (19, 23),
+                    (14, 26),
+                    (8, 26),
+                    (4, 23),
+                ],
+                blue,
+            )
+            box(im, 6, 18, 2, 2, W)
             # Condensed capitals keep the long label sharp at native size.
             letters = {
-                "C": "7888887",
-                "L": "888888f",
-                "A": "699f999",
-                "U": "9999996",
                 "D": "e99999e",
+                "O": "6999996",
+                "C": "7888887",
+                "K": "9ac8ca9",
                 "E": "f88e88f",
+                "R": "e99eca9",
             }
-            for j, c in enumerate("CLAUDE"):
+            for j, c in enumerate("DOCKER"):
                 for row, bits in enumerate(letters[c]):
                     for col in range(4):
                         if int(bits, 16) & (8 >> col):
-                            box(im, 28 + j * 10 + col * 2, 8 + row * 2, 2, 2, K)
+                            box(im, 28 + j * 10 + col * 2, 8 + row * 2, 2, 2, N)
         x = 45 + 282 * (i % 4)
         y = 484 + 109 * (i // 4)
         panel.paste(im.resize((264, 93), NN), (x, y))
@@ -414,16 +420,9 @@ def identity():
     im = Image.new("RGBA", (600, 365))
     window(im, "gatsu000.txt")
     computer(im, 15, 74)
-    for i, line in enumerate(
-        [
-            "I explore AI engineering",
-            "and agentic systems.",
-            "I study CS and use",
-            "Python to automate",
-            "Linux tasks.",
-        ]
-    ):
-        length = label(im, 188, 61 + 33 * i, line, K, 3)
+    lines = ["I'm learning computer", "science, Python and", "AI engineering on Linux."]
+    for i, line in enumerate(lines):
+        length = label(im, 188, 87 + 40 * i, line, K, 3)
         assert length <= 392, "Keep the right margin clear"
     bevel(im, 13, 232, 574, 121, N, D, W)
     panel = im.convert("RGB").resize((1200, 730), NN)
