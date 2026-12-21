@@ -260,19 +260,19 @@ def buttons(panel):
             box(im, 12, 12, 3, 2, R)
             label(im, 27, 7, "LINUX", K, (2, 2.4))
         if i == 1:
-            bevel(im, 0, 0, 88, 31, B, P, N, 1)
-            for x in range(4, 88, 5):
-                box(im, x, 3, 3, 3, C)
-                box(im, x, 25, 3, 3, C)
-            label(im, 11, 9, "AGENTS", K, (2, 2.3))
-            label(im, 9, 7, "AGENTS", W, (2, 2.3))
+            bevel(im, 0, 0, 88, 31, N, P, K, 1)
+            d.polygon([(17, 2), (30, 15), (17, 28), (4, 15)], "#FF562D")
+            d.line([(12, 7), (23, 18)], N, 2)
+            box(im, 16, 11, 2, 11, N)
+            for x, y in [(17, 12), (23, 18), (17, 22)]:
+                d.ellipse((x - 2, y - 2, x + 2, y + 2), N)
+            label(im, 37, 5, "GIT", W, 3)
         if i == 2:
-            bevel(im, 0, 0, 88, 31, K, G, N, 1)
-            for x in (4, 69):
-                for y in (6, 14, 22):
-                    box(im, x, y, 13, 1, G)
-                    box(im, x + 5, y - 1, 3, 3, G)
-            label(im, 19, 5, "MCP", G, 3)
+            bevel(im, 0, 0, 88, 31, K, G, D, 1)
+            for row in range(7):
+                box(im, 5 + 2 * (3 - abs(row - 3)), 8 + 2 * row, 4, 2, G)
+            box(im, 15, 20, 10, 3, G)
+            label(im, 32, 7, "BASH", G, (2.2, 2.4))
         if i == 3:
             bevel(im, 0, 0, 88, 31, P, W, D, 1)
             box(im, 2, 3, 84, 25, N)
@@ -283,37 +283,51 @@ def buttons(panel):
             label(im, 44, 2, "OPEN", K, (3, 1.8), "center", 1)
             label(im, 44, 16, "SOURCE", K, (2, 1.8), "center", 1)
         if i == 5:
-            bevel(im, 0, 0, 88, 31, K, P, D, 1)
-            label(im, 44, 6, "AI ENG.", W, (2, 2.3), "center")
-            for x in range(5, 84, 6):
-                box(im, x, 25, 4, 2, P)
+            kde = "#0874C9"
+            bevel(im, 0, 0, 88, 31, kde, "#65C7FF", B, 1)
+            for x, y in [(15, 3), (23, 6), (25, 13), (23, 20), (15, 23), (7, 20), (5, 13), (7, 6)]:
+                box(im, x, y, 5, 5, W)
+            d.ellipse((7, 5, 27, 25), W)
+            d.ellipse((11, 9, 23, 21), kde)
+            label(im, 17, 12, "K", W, 1, "center", 1)
+            label(im, 35, 7, "KDE", N, (2.8, 2.7))
+            label(im, 34, 5, "KDE", W, (2.8, 2.7))
         if i == 6:
             bevel(im, 0, 0, 88, 31, t=1)
             for j, col in enumerate([K, B, C, P, G, R, W]):
                 box(im, 3 + 12 * j, 3, 11, 6, col)
             label(im, 44, 11, "CS", K, (3, 2.5), "center", 1)
         if i == 7:
-            bevel(im, 0, 0, 88, 31, B, P, N, 1)
+            bevel(im, 0, 0, 88, 31, "#FFF2D9", W, "#A35639", 1)
+            for tip in [
+                (13, 3),
+                (19, 5),
+                (24, 9),
+                (25, 16),
+                (23, 21),
+                (18, 26),
+                (11, 27),
+                (7, 24),
+                (3, 20),
+                (2, 13),
+                (5, 8),
+                (9, 5),
+            ]:
+                d.line([(14, 15), tip], "#D85B30", 3)
             # Condensed capitals keep the long label sharp at native size.
             letters = {
-                "A": "2575555",
-                "U": "5555557",
-                "T": "7222222",
-                "O": "7555557",
-                "M": "9ff9999",
-                "I": "7222227",
-                "N": "99db999",
+                "C": "7888887",
+                "L": "888888f",
+                "A": "699f999",
+                "U": "9999996",
+                "D": "e99999e",
+                "E": "f88e88f",
             }
-            x = 3
-            for c in "AUTOMATION":
-                width = 4 if c in "MN" else 3
+            for j, c in enumerate("CLAUDE"):
                 for row, bits in enumerate(letters[c]):
-                    for col in range(width):
-                        if int(bits, 16) & (1 << (width - 1 - col)):
-                            box(im, x + col * 2, 8 + row * 2, 2, 2, W)
-                x += (width + 1) * 2
-            for y in [3, 26]:
-                box(im, 4, y, 80, 1, P)
+                    for col in range(4):
+                        if int(bits, 16) & (8 >> col):
+                            box(im, 28 + j * 10 + col * 2, 8 + row * 2, 2, 2, K)
         x = 45 + 282 * (i % 4)
         y = 484 + 109 * (i // 4)
         panel.paste(im.resize((264, 93), NN), (x, y))
