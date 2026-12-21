@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from datetime import date
+from datetime import date, timedelta
 from itertools import pairwise
 from pathlib import Path
 
@@ -36,7 +36,7 @@ y 0000111111110f z 00001f0204081f
 4 02060a121f0202 5 1f10101e01011e 6 0e10101e11110e 7 1f010204080808
 8 0e11110e11110e 9 0e11110f01010e
 . 00000000000001 , 00000000000303 / 01010204081010 - 0000000f000000
-: 00010000000100 + 0004041f040400 ' 01010000000000
+: 00010000000100 + 0004041f040400 ' 01010000000000 _ 0000000000001f · 00000001000000
 """.split()  # noqa: SIM905 - Keep the bitmap font readable as a table.
 font = {" ": ([0] * 7, 3)}
 for char, encoded in zip(glyphs[::2], glyphs[1::2]):
@@ -231,7 +231,7 @@ def header():
     )
 
 
-def buttons(panel):
+def buttons(panel, narrow):
     for i in range(8):
         im = Image.new("RGB", (88, 31))
         d = ImageDraw.Draw(im)
@@ -334,9 +334,12 @@ def buttons(panel):
                     for col in range(4):
                         if int(bits, 16) & (8 >> col):
                             box(im, 28 + j * 10 + col * 2, 8 + row * 2, 2, 2, N)
-        x = 45 + 282 * (i % 4)
-        y = 484 + 109 * (i // 4)
-        panel.paste(im.resize((264, 93), NN), (x, y))
+        if narrow:
+            x, y = 370 + 190 * (i % 2), 119 + 70 * (i // 2)
+            panel.paste(im.resize((176, 62), NN), (x, y))
+        else:
+            x, y = 376 + 200 * (i % 4), 168 + 88 * (i // 4)
+            panel.paste(im.resize((190, 67), NN), (x, y))
 
 
 def window(im, title):
@@ -352,14 +355,14 @@ def window(im, title):
     box(im, 20, 25, 14, 10, W)
     box(im, 22, 27, 10, 2, R)
     label(im, 50, 13, title, W, 3, bold=1)
-    for x in (501, 531, 563):
+    for x in (w - 99, w - 69, w - 37):
         bevel(im, x, 11, 26, 26, V, W, K)
-    box(im, 507, 29, 12, 3, K)
-    box(im, 536, 16, 16, 15, K)
-    box(im, 538, 20, 12, 9, V)
+    box(im, w - 93, 29, 12, 3, K)
+    box(im, w - 64, 16, 16, 15, K)
+    box(im, w - 62, 20, 12, 9, V)
     for i in range(14):
         for j in (i, 13 - i):
-            box(im, 568 + i, 16 + j, 3, 2, K)
+            box(im, w - 32 + i, 16 + j, 3, 2, K)
 
 
 def computer(im, left, top):
@@ -412,22 +415,109 @@ def computer(im, left, top):
     poly(V, (121, 121), (120, 115), (130, 106), (140, 106), (144, 110), (142, 115), (133, 124), (125, 124))
     d.line([(126, 111), (140, 111)], K, width=2)
     d.line([(132, 111), (137, 106)], K, width=1)
-    assert left + pic.width < 188, "CRT overlaps the intro"
+    assert left + pic.width <= 181, "CRT overlaps the buttons"
     im.alpha_composite(pic, (left, top))
 
 
 def identity():
-    im = Image.new("RGBA", (600, 365))
-    window(im, "gatsu000.txt")
-    computer(im, 15, 74)
-    lines = ["I'm learning computer", "science, Python and", "AI engineering on Linux."]
-    for i, line in enumerate(lines):
-        length = label(im, 188, 87 + 40 * i, line, K, 3)
-        assert length <= 392, "Keep the right margin clear"
-    bevel(im, 13, 232, 574, 121, N, D, W)
-    panel = im.convert("RGB").resize((1200, 730), NN)
-    buttons(panel)
-    panel.save(OUT / "identity.png", optimize=True)
+    for narrow, name, width, height in [(False, "identity", 600, 204), (True, "identity-narrow", 386, 210)]:
+        im = Image.new("RGBA", (width, height))
+        window(im, "gatsu000.txt")
+        computer(im, 13, 60)
+        if narrow:
+            bevel(im, 179, 53, 195, 149, N, D, W)
+        else:
+            bevel(im, 180, 75, 410, 95, N, D, W)
+        panel = im.convert("RGB").resize((width * 2, height * 2), NN)
+        buttons(panel, narrow)
+        panel.save(OUT / (name + ".png"), optimize=True)
+
+
+def navigation(theme, face, ink, accent):
+    for title in ("Engine", "Repos", "Stars"):
+        im = Image.new("RGB", (160, 54))
+        bevel(im, 0, 0, 160, 54, face, P, K)
+        bevel(im, 2, 2, 156, 50, face, ink, D)
+        d = ImageDraw.Draw(im)
+        if title == "Engine":
+            for x in (13, 21, 29):
+                box(im, x, 11, 4, 32, accent)
+                box(im, 7, x + 3, 32, 4, accent)
+            box(im, 11, 15, 24, 24, accent)
+            box(im, 14, 18, 18, 18, face)
+            box(im, 18, 22, 10, 10, accent)
+        elif title == "Repos":
+            box(im, 10, 15, 13, 6, accent)
+            box(im, 10, 20, 28, 18, accent)
+            box(im, 13, 22, 22, 3, face)
+        else:
+            d.polygon(
+                [
+                    (23, 10),
+                    (28, 21),
+                    (39, 21),
+                    (31, 29),
+                    (34, 41),
+                    (23, 34),
+                    (12, 41),
+                    (15, 29),
+                    (7, 21),
+                    (18, 21),
+                ],
+                accent,
+            )
+        label(im, 98, 16, title.upper(), ink, 3, "center")
+        # Leave room for tapping without widening the row on small phones.
+        target = Image.new("RGBA", (160, 80))
+        target.paste(im, (0, 13))
+        save(target, f"{title.lower()}-{theme}")
+
+
+def status(theme, face, ink, accent):
+    fields = [
+        ("Status", "Online", 146),
+        ("Focus", "AI engineering", 258),
+        ("Learning", "CS · Python", 211),
+        ("Base", "Linux", 109),
+        ("Since", "2023.09", 145),
+    ]
+    for mode, rows, width in [
+        ("wide", [fields], 869),
+        ("narrow", [[fields[0], fields[3], fields[4]], fields[1:3]], 469),
+    ]:
+        im = Image.new("RGB", (width, 74 * len(rows)))
+        bevel(im, 0, 0, *im.size, face, P, K)
+        for j, row in enumerate(rows):
+            y = 74 * j
+            if j:
+                box(im, 10, y, width - 20, 2, D)
+            x = 0
+            extra = (width - sum(item[2] for item in row)) // len(row)
+            for i, (key, value, w) in enumerate(row):
+                w += extra
+                if i:
+                    box(im, x, y + 12, 2, 50, D)
+                center = x + w // 2
+                label(im, center, y + 12, key.upper(), accent, (2, 2.5), "center")
+                if key == "Status":
+                    box(im, center - 58, y + 41, 12, 12, G)
+                    center += 9
+                label(im, center, y + 36, value, ink, 3, "center")
+                x += w
+        save(im, f"status-{mode}-{theme}")
+
+
+def signoff():
+    im = Image.new("RGB", (412, 54))
+    bevel(im, 0, 0, *im.size, N, P, K)
+    label(im, 223, 14, "Thanks for visiting", W, 3, "center")
+    draw = ImageDraw.Draw(im)
+    draw.polygon([(16, 13), (25, 21), (41, 21), (50, 13), (50, 34), (45, 40), (21, 40), (16, 34)], G)
+    for x in (22, 38):
+        box(im, x, 28, 7, 2, N)
+    box(im, 31, 34, 4, 2, N)
+    spark(im, 394, 25, 8, G)
+    save(im, "signoff")
 
 
 def activity():
@@ -435,31 +525,27 @@ def activity():
     counts = snapshot["counts"]
     start = date.fromisoformat(snapshot["start"])
     total = sum(counts)
-    active = sum(n > 0 for n in counts)
     assert total == snapshot["total"] and 365 <= len(counts) <= 367
     offset = (start.weekday() + 1) % 7
     columns = (offset + len(counts) + 6) // 7
-    im = Image.new("RGB", (600, 201))
-    bevel(im, 0, 0, 600, 201, V, W, K)
-    bevel(im, 2, 2, 596, 197, V, V, D)
-    bevel(im, 11, 11, 578, 131, K, D, W)
-    label(im, 25, 23, f"{total:,} contributions", W, (2.75, 3))
-    label(im, 575, 23, f"{active} active days", G, (2.75, 3), "right")
+    im = Image.new("RGB", (600, 153))
+    bevel(im, 0, 0, *im.size, V, W, K)
+    bevel(im, 6, 6, 588, 141, K, D, W)
+    origin = 301 - columns * 5
+    box(im, origin, 125, 10 * columns - 2, 2, D)
+    last_label = -8
     for i, n in enumerate(counts):
         week, weekday = divmod(i + offset, 7)
+        day = start + timedelta(days=i)
+        x = origin + week * 10
+        if day.day == 1:
+            box(im, x, 121, 4, 10, P)
+            if week - last_label >= 8 and x < 539:
+                label(im, x, 17, day.strftime("%b"), V, 2.5)
+                last_label = week
         color = N if not n else "#275C1F" if n < 4 else "#398C21" if n < 10 else G if n < 24 else "#B4FA7E"
-        box(im, 301 - columns * 5 + week * 10, 56 + weekday * 11, 8, 9, color)
-    # The membership date doubles as a mechanical counter.
-    label(im, 22, 158, "Since Sep", K, 3)
-    for j, number in enumerate("2023"):
-        x = 189 + 24 * j
-        bevel(im, x, 150, 24, 37, N, D, W, 1)
-        label(im, x + 12, 158, number, G, 3, "center")
-    bevel(im, 300, 150, 287, 37, B, D, W)
-    stripes = Image.new("RGB", (283, 33), B)
-    for x in range(-24, stripes.width, 24):
-        ImageDraw.Draw(stripes).polygon([(x, 32), (x + 16, 0), (x + 26, 0), (x + 10, 32)], fill=P)
-    im.paste(stripes, (302, 152))
+        box(im, x, 46 + weekday * 10, 8, 8, color)
+
     save(im, "activity")
 
 
@@ -471,6 +557,10 @@ if __name__ == "__main__":
     if part in ("static", "all"):
         header()
         identity()
+        for scheme in [("dark", N, W, G), ("light", "#EBEFFC", N, B)]:
+            navigation(*scheme)
+            status(*scheme)
+        signoff()
     if part in ("activity", "all"):
         activity()
     assert all(p.stat().st_size < 1_500_000 for p in OUT.iterdir())

@@ -1,4 +1,4 @@
-name: Refresh profile activity
+name: Refresh profile
 
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/**'
-      - 'fonts/**'
+      - 'requirements.txt'
 
 permissions: {}
 concurrency:
@@ -34,17 +34,22 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/fetch.py
       - run: python scripts/build.py activity
-      - name: Publish changed activity plate
+      - name: Render public projects and refresh the README
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/projects.py
+      - name: Publish changed profile files
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git add -- assets/activity.png
-          if git diff --cached --quiet -- assets/activity.png; then
+          files=(README.md assets/activity.png assets/projects data/github.json)
+          git add -- "${files[@]}"
+          if git diff --cached --quiet -- "${files[@]}"; then
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh profile activity' -- assets/activity.png
+          git commit -m 'Refresh profile' -- "${files[@]}"
           git -c credential.username=x-access-token \
               -c 'credential.helper=!f() { if [ "$1" = get ]; then printf "password=%s\n" "$GITHUB_TOKEN"; fi; }; f' \
               push origin "HEAD:$GITHUB_REF"
