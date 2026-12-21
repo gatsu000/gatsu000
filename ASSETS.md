@@ -1,17 +1,29 @@
-# Gatsu’s homepage artwork
+# Gatsu's homepage artwork
 
-The chrome wordmark, bitmap font, CRT and cat, window controls, eight 88×31 buttons, navigation icons, status strip, floppy disk, calendar and sign-off are original pixel artwork. The lettering is defined in `scripts/build.py`. No external font files or font licenses are required.
+Every picture is original and generated from the scripts in this repository. No photographs, stock models, font files or image generators are used. The cartridge labels are redrawn pixel versions of each project's symbol, and those marks belong to their owners.
 
-The banner uses a cropped, blue and black Bayer dither of [Yakitori alley, Shinjuku-ku, Japan](https://commons.wikimedia.org/wiki/File:Yakitori_alley,_Shinjuku-ku,_Japan_(Unsplash).jpg), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Only the derived GIF and reduced-motion PNG are distributed.
+| Picture | Source |
+|---|---|
+| `hero`, `link-repos`, `link-stars`, `link-source` | `art/hero.py`, one scene cut into four tiles |
+| `desk`, `desk-narrow` | `art/desk.py`, with labels from `art/labels.py`. The narrow layout is used up to 680 CSS pixels |
+| `making` | `art/making.py`, the first hero frame as wireframe, clay, render and palette |
+| `projects/blank` | `art/floppy.py` |
+| `city` | `scripts/city.py`, refreshed daily |
+
+The `.webp` files are animated. The matching `.png` files are shown to visitors who prefer reduced motion.
+
+## How it works
+
+- `art/kit.py` holds the shared Blender parts. `art/tubes.py` draws what the monitors show, using the bitmap font in `scripts/pixel.py`.
+- Scenes render at 600 pixels wide. `art/grade.py` adds the sky, the moon and the glow, then applies an ordered dither to a 25-color palette based on the profile picture. `art/pack.py` writes the final files at double size.
+- `scripts/fetch.py` stores daily contribution totals in `data/github.json`. `scripts/city.py` turns each active day into a building with one window per contribution. Weeks run left to right. Sunday is the back row and Saturday stands on the quay.
+- `scripts/projects.py` draws a card for each public repository other than this one, and rewrites the README between the `lab` and `signal` markers.
 
 ## Rebuilding
 
-Use Python 3.14 and install the packages with `python -m pip install -r requirements.txt`.
+Use Python 3.14 and run `python -m pip install -r requirements.txt`.
 
-- Save the 1280×853 Commons image as `research/img/alley.jpg`. Run `python scripts/build.py static` to draw the banner, controls, status, identity window and sign-off. Narrow layouts switch at 680 CSS pixels.
-- Set `GITHUB_TOKEN` in the environment and run `python scripts/fetch.py` for a fresh calendar. The snapshot in `data/github.json` contains the start date, daily counts in date order and total contributions.
-- Run `python scripts/build.py activity` to draw the calendar from that snapshot. Each column begins on Sunday. The small ticks mark the start of each month. Dark blue means no contributions. Green intensities begin at 1, 4, 10 and 24 contributions per day.
-- Run `python scripts/build.py` to rebuild both static artwork and the calendar.
-- Run `python scripts/projects.py` with an authenticated GitHub CLI. It lists public non-fork repositories, draws one linked card per repository and removes obsolete cards from `assets/projects/`. It also refreshes the activity totals. Keep both pairs of `lab` and `signal` markers in the README.
+- City: `python scripts/city.py`. Set `GITHUB_TOKEN` and run `python scripts/fetch.py` first for fresh totals.
+- 3D scenes: `art/build.sh`. This needs Blender 5.2 and an NVIDIA GPU with OptiX.
 
-The daily workflow needs no photograph. It commits changes to the snapshot, calendar, project cards and README together. GitHub can return different totals to the account owner and workflow token because private activity visibility varies.
+GitHub can report different totals to the account owner and to the workflow token, because the visibility of private activity varies.

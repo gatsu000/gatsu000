@@ -33,7 +33,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/fetch.py
-      - run: python scripts/build.py activity
+      - run: python scripts/city.py
       - name: Render public projects and refresh the README
         env:
           GH_TOKEN: ${{ github.token }}
@@ -42,7 +42,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          files=(README.md assets/activity.png assets/projects data/github.json)
+          files=(README.md assets/city.png assets/city.webp assets/projects data/github.json)
           git add -- "${files[@]}"
           if git diff --cached --quiet -- "${files[@]}"; then
             exit 0
