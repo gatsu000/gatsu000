@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="280" height="32" viewBox="0 0 280 32">
-  <style>
-    text { fill: #377514 }
-    @media (prefers-color-scheme: dark) { text { fill: #55c22a } }
-  </style>
-  <text x="140" y="21" text-anchor="middle" font-family="monospace" font-size="16">connected to the wired</text>
-</svg>

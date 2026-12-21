@@ -1,0 +1,49 @@
+name: Refresh profile activity
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'fonts/**'
+
+permissions: {}
+concurrency:
+  group: profile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements.txt
+      - name: Fetch contribution calendar
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/fetch.py
+      - run: python scripts/build.py activity
+      - name: Publish changed activity plate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git add -- assets/activity.png
+          if git diff --cached --quiet -- assets/activity.png; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh profile activity' -- assets/activity.png
+          git -c credential.username=x-access-token \
+              -c 'credential.helper=!f() { if [ "$1" = get ]; then printf "password=%s\n" "$GITHUB_TOKEN"; fi; }; f' \
+              push origin "HEAD:$GITHUB_REF"
