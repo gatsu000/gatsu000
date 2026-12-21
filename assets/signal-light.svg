@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="48" viewBox="0 0 960 48">
+  <style>
+    .pulse { animation: scan 8s linear infinite }
+    @keyframes scan { to { stroke-dashoffset: -1040 } }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none } }
+  </style>
+  <defs>
+    <path id="wire" d="M0 24H393l5 -6 6 12 6 -6h22l10 -13 13 26 12 -13h26l12 -13 13 26 10 -13h22l6 -6 6 12 5 -6H960"/>
+  </defs>
+  <g fill="none" stroke-width="2">
+    <use href="#wire" stroke="#323fbc"/>
+    <use href="#wire" class="pulse" stroke="#377514" stroke-dasharray="64 976"/>
+  </g>
+  <circle cx="480" cy="24" r="9" fill="#377514"/>
+  <path d="M480 17l2 7 -2 7 -2 -7z" fill="#101339"/>
+</svg>
