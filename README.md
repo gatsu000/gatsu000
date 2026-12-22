@@ -19,13 +19,15 @@ This page is built from code. [Blender scripts](https://github.com/gatsu000/gats
 
 <!-- lab:start -->
 
+[![MonoWitch](assets/projects/repo-MonoWitch.png)](https://github.com/gatsu000/MonoWitch)
+
 <!-- lab:end -->
 
 ## Signal
 
 <!-- signal:start -->
 
-Every lit window is one contribution. Busier days grow taller towers, and **98** days of the past year had the lights on.
+Every lit window is one contribution. Busier days grow taller towers, and **99** days of the past year had the lights on.
 
 <!-- signal:end -->
 
