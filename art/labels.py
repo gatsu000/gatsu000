@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from pixel import NN, B, C, G, K, N, P, R, V, W, box, label
+from pixel import NN, B, C, D, G, K, N, P, R, V, W, box, label
 
 SIZE = (64, 62)
 
@@ -20,7 +20,7 @@ def sheet(bg, band, text, ink, lines=None):
             label(im, 32, 41 + 10 * i, line, ink, (1.5, 1.25), "center", 1)
     else:
         size = (1.6, 2) if len(text) > 5 else (2, 2)
-        label(im, 32, 46, text, ink, size, "center", text != "DOCKER")
+        label(im, 32, 46, text, ink, size, "center", 1)
     return im, ImageDraw.Draw(im)
 
 
@@ -106,29 +106,44 @@ def science():
     return im
 
 
-def docker():
-    im, d = sheet(W, C, "DOCKER", W)
-    for y, xs in ((3, (27,)), (10, (13, 20, 27)), (17, (6, 13, 20, 27, 34))):
-        for x in xs:
-            box(im, x, y, 6, 6, B)
+def terry():
+    """Terry Davis: cropped greying hair, heavy brows, stubble, wide grin and a blue polo shirt."""
+    im, d = sheet(R, W, "TERRY", K)
+    # Shirt, neck and collar.
+    d.polygon([(6, 43), (9, 38), (23, 34), (41, 34), (55, 38), (58, 43)], C, K)
+    d.polygon([(25, 30), (39, 30), (39, 37), (32, 42), (25, 37)], P)
+    for side in (-1, 1):
+        d.polygon([(32 + side * 8, 33), (32 + side * 13, 37), (32 + side * 7, 41), (32 + side * 2, 42)], C, K)
+    # Ears, hair and the long face with its high forehead.
+    for x in (15, 45):
+        d.rounded_rectangle((x, 15, x + 4, 24), 2, V, K)
+    d.polygon([(18, 19), (17, 9), (20, 4), (26, 1), (38, 1), (44, 4), (47, 9), (46, 19)], D, K)
+    for x, y in ((23, 4), (27, 3), (31, 3), (35, 3), (39, 4)):
+        box(im, x, y, 2, 1, P)
     d.polygon(
-        [
-            (3, 25),
-            (45, 25),
-            (49, 21),
-            (47, 13),
-            (53, 18),
-            (59, 19),
-            (55, 26),
-            (49, 28),
-            (42, 37),
-            (30, 41),
-            (15, 41),
-            (6, 35),
-        ],
-        B,
+        [(20, 17), (21, 8), (25, 9), (28, 6), (37, 6), (40, 9), (43, 8), (44, 17), (44, 26), (41, 33), (36, 37)]
+        + [(28, 37), (23, 33), (20, 26)],
+        V,
     )
-    box(im, 14, 29, 3, 3, W)
+    d.line([(20, 18), (20, 26), (23, 33), (28, 37), (36, 37), (41, 33), (44, 26), (44, 18)], K)
+    # Stubble around the grin, then the shaded cheek.
+    d.polygon([(22, 28), (27, 25), (37, 25), (42, 28), (40, 33), (36, 36), (28, 36), (24, 33)], P)
+    d.line([(43, 11), (43, 26)], P)
+    # Straight heavy brows over dark eyes.
+    for side in (-1, 1):
+        x = 32 + side * 6
+        box(im, x - 4 + (side > 0), 13, 8, 2, K)
+        box(im, x + (4 if side > 0 else -5), 14, 2, 2, K)
+        box(im, x - 2, 17, 5, 3, W)
+        box(im, x - 1, 17, 3, 3, K)
+        box(im, x - 2, 21, 5, 1, P)
+    # Nose and grin.
+    d.line([(34, 16), (35, 22)], P)
+    box(im, 30, 23, 6, 1, K)
+    d.polygon([(25, 26), (39, 26), (36, 32), (28, 32)], K)
+    box(im, 27, 27, 11, 3, W)
+    box(im, 29, 30, 7, 1, W)
+    box(im, 0, 43, 64, 1, W)
     return im
 
 
@@ -140,7 +155,7 @@ LABELS = {
     "source": source,
     "kde": kde,
     "cs": science,
-    "docker": docker,
+    "terry": terry,
 }
 
 

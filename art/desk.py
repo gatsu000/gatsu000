@@ -35,7 +35,7 @@ wood = kit.material("wood", (0.10, 0.11, 0.34), 0.5, noise=0.5, scale=1.5)
 wall = kit.material("wall", (0.045, 0.05, 0.26), 0.9, noise=0.25, scale=0.8)
 led = kit.material("led", (0.10, 0.9, 0.05), emit=9)
 
-names = ["linux", "git", "bash", "python", "source", "kde", "cs", "docker"]
+names = ["linux", "git", "bash", "python", "source", "kde", "cs", "terry"]
 cases = [grey, black, black, navy, grey, pale, pale, navy]
 
 if args.narrow:

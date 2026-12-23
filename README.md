@@ -8,7 +8,7 @@ I'm learning computer science, Python and AI engineering on Linux.
   <source media="(max-width: 680px) and (prefers-reduced-motion: reduce)" srcset="assets/desk-narrow.png">
   <source media="(max-width: 680px)" srcset="assets/desk-narrow.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/desk.png">
-  <img width="100%" src="assets/desk.webp" alt="A desk at night. A green cat looks out of an old computer. Beside it, a shelf holds game cartridges labeled Linux, Git, Bash, Python, Open Source, KDE, CS and Docker.">
+  <img width="100%" src="assets/desk.webp" alt="A desk at night. A green cat looks out of an old computer. Beside it, a shelf holds game cartridges labeled Linux, Git, Bash, Python, Open Source, KDE, CS and Terry, the last one with a portrait of Terry Davis.">
 </picture>
 
 ## Lab
