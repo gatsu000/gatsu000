@@ -27,7 +27,7 @@ This page is built from code. [Blender scripts](https://github.com/gatsu000/gats
 
 <!-- signal:start -->
 
-Every lit window is one contribution. Busier days grow taller towers, and **99** days of the past year had the lights on.
+Every lit window is one contribution. Busier days grow taller towers, and **103** days of the past year had the lights on.
 
 <!-- signal:end -->
 
