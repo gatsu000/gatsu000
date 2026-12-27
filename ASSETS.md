@@ -16,7 +16,7 @@ All WebP files except the making-of still are animated. The matching `.png` file
 
 - `art/kit.py` holds the shared Blender parts. `art/tubes.py` draws what the monitors show, using the bitmap font in `scripts/pixel.py`.
 - Scenes render at 600 pixels wide. `art/grade.py` adds the sky, the moon and the glow, then applies an ordered dither to a 25-color palette shared by the scenes. `art/pack.py` writes the final files at double size.
-- `scripts/fetch.py` validates the contribution counts in memory. `scripts/city.py` turns each active day into a building with one window per contribution. Weeks run left to right. Sunday is the back row and Saturday stands on the quay.
+- `scripts/fetch.py` validates consecutive dates and nonnegative counts in memory. The displayed total is the sum of the days drawn in the city. `scripts/city.py` turns each active day into a building with one window per contribution. Weeks run left to right. Sunday is the back row and Saturday stands on the quay.
 - `scripts/projects.py` draws a card for each public repository other than this one, and rewrites the README between the `lab` and `signal` markers.
 
 ## Rebuilding

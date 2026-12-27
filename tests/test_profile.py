@@ -68,7 +68,6 @@ class RefreshTests(unittest.TestCase):
         self.days = [{"date": (start + timedelta(days=i)).isoformat(), "contributionCount": i % 5} for i in range(366)]
         self.calendar = {
             "weeks": [{"contributionDays": self.days}],
-            "totalContributions": sum(i % 5 for i in range(366)),
         }
 
     def test_windows_match_contributions(self):
@@ -80,8 +79,17 @@ class RefreshTests(unittest.TestCase):
         for key, bad in [("date", self.days[0]["date"]), ("contributionCount", True), ("contributionCount", -1)]:
             with self.subTest(key=key), patch.dict(self.days[1], {key: bad}), self.assertRaises(ValueError):
                 fetch.validate(self.calendar)
-        with patch.dict(self.calendar, {"totalContributions": 0}), self.assertRaises(ValueError):
+        with (
+            patch.dict(self.calendar, {"weeks": [{"contributionDays": self.days[:364]}]}),
+            self.assertRaises(ValueError),
+        ):
             fetch.validate(self.calendar)
+
+    def test_city_total_uses_only_the_displayed_days(self):
+        # The API summary and the displayed daily counts can disagree.
+        calendar = {**self.calendar, "totalContributions": sum(i % 5 for i in range(366)) + 2}
+        snapshot = fetch.validate(calendar)
+        self.assertEqual(snapshot["total"], sum(snapshot["counts"]))
 
     def test_missing_duplicate_and_reversed_markers_fail(self):
         start, end = "<!-- lab:start -->", "<!-- lab:end -->"

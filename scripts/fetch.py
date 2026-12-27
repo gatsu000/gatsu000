@@ -10,7 +10,6 @@ QUERY = """
   user(login: "gatsu000") {
     contributionsCollection {
       contributionCalendar {
-        totalContributions
         weeks { contributionDays { date contributionCount } }
       }
     }
@@ -42,14 +41,14 @@ def validate(calendar):
     counts = [day["contributionCount"] for day in days]
     if not all(type(n) is int and n >= 0 for n in counts):
         raise ValueError("Expected nonnegative daily contribution count")
-    if not 365 <= len(days) <= 367 or sum(counts) != calendar["totalContributions"]:
+    if not 365 <= len(days) <= 367:
         raise ValueError("Incomplete contribution calendar")
     start = date.fromisoformat(days[0]["date"])
     for i, day in enumerate(days):
         if day["date"] != (start + timedelta(days=i)).isoformat():
             raise ValueError("Expected consecutive dates")
     return {
-        "total": calendar["totalContributions"],
+        "total": sum(counts),
         "start": days[0]["date"],
         "counts": counts,
     }
